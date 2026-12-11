@@ -2,15 +2,17 @@
 
 # 🎬 Streaming de Filmes — Projetos de Análise de Dados
 
-**Desafio 1 · Google Sheets** · **Desafio 2 · Estatística com Python** · **Desafio 3 · Excel e Dashboard**
+**Desafio 1 · Google Sheets** · **Desafio 2 · Estatística com Python** · **Desafio 3 · Excel e Dashboard** · **Desafio 4 · SQL e Power BI**
 
-Três desafios de análise de dados com o mesmo tema: integração, estatística descritiva e visualização de indicadores de streaming de filmes.
+Quatro desafios de análise de dados com o mesmo tema: integração, estatística descritiva, consultas SQL e visualização de indicadores de streaming de filmes.
 
 [![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Google Colab](https://img.shields.io/badge/Google%20Colab-Notebook-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/)
 [![Google Sheets](https://img.shields.io/badge/Google%20Sheets-API-34A853?logo=googlesheets&logoColor=white)](https://developers.google.com/workspace/sheets/api)
 [![Pandas](https://img.shields.io/badge/Pandas-An%C3%A1lise-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
 [![Excel](https://img.shields.io/badge/Microsoft%20Excel-Dashboard-217346?logo=microsoftexcel&logoColor=white)](https://www.microsoft.com/pt-br/microsoft-365/excel)
+[![MySQL](https://img.shields.io/badge/MySQL-Consultas-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Power BI](https://img.shields.io/badge/Power%20BI-Dashboard-F2C811?logo=powerbi&logoColor=black)](https://www.microsoft.com/pt-br/power-platform/products/power-bi)
 [![Desafio 3 — Excel](https://img.shields.io/badge/Desafio%203-Baixar%20Excel-217346?logo=microsoftexcel&logoColor=white)](api/Desafio_03_Streaming_Filmes.xlsx)
 [![Dados fictícios](https://img.shields.io/badge/Dados-fict%C3%ADcios-9B87C4)](#dados)
 [![Abrir Desafio 1 no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/beatrisAS/Desafio1_API_Streaming_Filmes_Python/blob/main/api/Desafio1_API_Python.ipynb)
@@ -22,7 +24,7 @@ Três desafios de análise de dados com o mesmo tema: integração, estatística
 
 ## Sobre o projeto
 
-Este repositório reúne **três desafios de análise de dados sobre streaming de filmes**, desenvolvidos no bootcamp de Analista de Dados da Generation Brasil. Os projetos exploram etapas complementares da análise: geração e integração de dados, investigação estatística e comunicação de resultados por meio de um dashboard no Excel.
+Este repositório reúne **quatro desafios de análise de dados sobre streaming de filmes**, desenvolvidos no bootcamp de Analista de Dados da Generation Brasil. Os projetos exploram etapas complementares: geração e integração de dados, investigação estatística, consultas SQL e comunicação de resultados em dashboards no Excel e no Power BI.
 
 ### Desafio 1 — Integração com Google Sheets
 
@@ -36,7 +38,80 @@ O notebook do segundo desafio usa `filmes.csv` (dimensão) e `visualizacoes.csv`
 
 O terceiro desafio explora a construção de um relatório analítico no Excel Web, com fórmulas, tabelas dinâmicas, indicadores, gráficos e segmentação por dispositivo. O objetivo é compreender o volume de visualizações, comparar o tempo médio assistido com a duração média dos filmes e acompanhar a evolução mensal do consumo.
 
+### Desafio 4 — SQL e dashboard no Power BI
+
+O projeto StreamPlay relaciona filmes, usuários e visualizações para analisar o tempo assistido por plano. As consultas SQL exploram o modelo e os resultados; o dashboard no Power BI apresenta os indicadores e os recortes de consumo.
+
 > **Importante:** os desafios compartilham o tema, mas possuem objetivos próprios. O Desafio 2 utiliza os CSV fornecidos no repositório oficial do desafio, não a base pequena de 10 filmes gerada no Desafio 1. Os dados são didáticos e não representam usuários reais.
+
+## Desafio 4 · StreamPlay — SQL e Power BI
+
+### Visão geral
+
+O StreamPlay é uma análise de uma base fictícia de streaming. O desafio combina consultas em MySQL e um painel no Power BI para investigar o comportamento das sessões por plano, dispositivo e gênero.
+
+**Pergunta de negócio:** O plano do assinante (básico, padrão ou premium) muda quanto tempo ele assiste por sessão?
+
+**Métrica principal:** tempo assistido em minutos por sessão (`tempo_assistido_min`). **Categoria principal:** plano do assinante (`plano`). Cada visualização representa uma sessão; sessões não são usuários únicos.
+
+### Modelo de dados
+
+| Tabela | Tipo | Conteúdo | Quantidade de registros |
+| --- | --- | --- | ---: |
+| `dim_filme` | Dimensão | Filmes e suas características, incluindo gênero e duração. | 10.300 |
+| `dim_usuario` | Dimensão | Usuários e seus planos. | 59.999 |
+| `fato_visualizacao` | Fato | Sessões, tempo assistido, dispositivo e indicação de conclusão. | 55.000 |
+
+As dimensões se relacionam à tabela fato em relações de um para muitos, pelas chaves `filme_id` e `usuario_id`. O período dos registros vai de janeiro de 2025 a julho de 2026; **2026 está incompleto** e inclui somente os sete primeiros meses.
+
+**Diagrama Entidade-Relacionamento:** [abrir `der.png`](assets/der.png). O desenho foi montado a partir das tabelas, colunas e relações do esquema documentado neste desafio.
+
+<p align="center">
+  <img src="assets/der.png" alt="Diagrama Entidade-Relacionamento do StreamPlay" width="750">
+</p>
+
+### Consultas SQL
+
+O arquivo `consultas.sql` reúne consultas e leituras para conferência das tabelas, chaves, valores ausentes e cardinalidade. Também explora agregações, `INNER JOIN`, `LEFT JOIN`, `RIGHT JOIN`, múltiplos relacionamentos, subconsultas e medidas descritivas. O roteiro também inclui a orientação para gerar o DER no MySQL Workbench; o diagrama exibido aqui é uma representação montada a partir do esquema e não a exportação original do Workbench.
+
+### Indicadores e comparação por plano
+
+Na base completa, há **55.000 sessões**, média de **90,93 minutos** assistidos, mediana de **88 minutos** e desvio padrão amostral de **35,26 minutos**.
+
+| Plano | Sessões | Média assistida por sessão | Mediana | Taxa de conclusão |
+| --- | ---: | ---: | ---: | ---: |
+| Básico | 22.100 | 91,01 min | 88 min | 17,12% |
+| Padrão | 21.988 | 90,73 min | 87 min | 16,99% |
+| Premium | 10.912 | 91,15 min | 88 min | 16,89% |
+
+**Resposta à pergunta:** nesta base, o tempo médio assistido é muito semelhante entre os planos. A diferença entre a maior e a menor média é de aproximadamente **0,42 minuto por sessão**. Esses resultados, por si só, não sustentam o argumento de que o plano premium leva as pessoas a assistir mais; a comparação é descritiva e não demonstra causa e efeito.
+
+### Painel no Power BI
+
+O dashboard organiza indicadores do consumo e visões por plano, dispositivo, gênero e período, além de uma página de insights com a leitura da pergunta de negócio, recomendações e limites da análise. Os valores podem mudar conforme os filtros aplicados.
+
+<p align="center">
+  <img src="assets/Dash.jpg" alt="Dashboard StreamPlay desenvolvido no Power BI" width="850">
+  <br>
+   <img src="assets/Insight.jpg" alt="Dashboard StreamPlay desenvolvido no Power BI" width="850">
+  <br>
+  <sub>Prévia do painel de análise do consumo no Power BI.</sub>
+</p>
+
+### Insights e recomendações
+
+- **Dispositivo:** Smart TV registra 21.994 sessões, seguida por celular, com 16.503.
+- **Gênero:** drama soma 10.675 visualizações, seguido por ação, com 8.708, e comédia, com 7.966.
+- **Planos:** médias e taxas de conclusão são próximas; não há base para recomendar upgrade usando apenas a diferença de tempo assistido.
+- **Próximos passos:** investigar a experiência em Smart TV e testar maior destaque para drama, comparando sessões e conclusões antes e depois, sem presumir que a mudança causará um resultado.
+
+> **Limites:** os dados são fictícios e de uso acadêmico. Os resultados não representam o comportamento real de usuários ou de um serviço de streaming. A análise é descritiva e não substitui testes estatísticos ou uma investigação causal.
+
+### Como consultar o desafio
+
+O roteiro de consultas está no arquivo `consultas.sql`. A imagem abaixo é uma prévia estática; para explorar os filtros interativos, é necessário disponibilizar o arquivo ou link do relatório do Power BI. O DER é disponibilizado como imagem separada em `assets/der.png`.
+
+- [Consultar o repositório oficial do Desafio 04](https://github.com/rafaelq80/desafios_tecnicos_ad/tree/04_Desafio_04/desafio_04)
 
 ## Desafio 3 · Dashboard de streaming no Excel
 
@@ -164,12 +239,16 @@ Abra a planilha `.xlsx` no Excel ou Excel Web para consultar as abas, fórmulas,
 - Consolidar indicadores no Excel, calcular participações percentuais e construir tabelas dinâmicas.
 - Relacionar tabelas fato e dimensão com PROCX e tratar erros de cálculo com SEERRO.
 - Comunicar resultados com gráficos, segmentação e um dashboard analítico.
+- Conferir chaves e cardinalidade de tabelas e escrever consultas SQL com junções, agregações e subconsultas.
+- Analisar indicadores por plano e apresentar resultados no Power BI, considerando os limites dos dados.
 
 ## Tecnologias
 
 | Tecnologia | Uso |
 | --- | --- |
 | Microsoft Excel / Excel Web | Relatórios, PROCX, SEERRO, tabelas dinâmicas, segmentação e dashboard do Desafio 3. |
+| MySQL / MySQL Workbench | Consultas SQL e modelagem do Desafio 4. |
+| Power BI | Painel analítico e visualizações do Desafio 4. |
 | Python 3 | Geração, organização e conferência dos dados. |
 | Google Colab | Execução do notebook e armazenamento do segredo usado na autenticação. |
 | Google Cloud | Configuração do projeto, APIs e conta de serviço. |
@@ -203,7 +282,7 @@ Desafio1_API_Streaming_Filmes_Python/
 | [`Desafio_01_Streaming_Filmes.xlsx`](api/Desafio_01_Streaming_Filmes.xlsx) | Exemplo em Excel com a aba `filmes`, o cabeçalho e 10 registros fictícios do Desafio 1. |
 | [`Desafio_03_Streaming_Filmes.xlsx`](api/Desafio_03_Streaming_Filmes.xlsx) | **Desafio 3:** planilha Excel com relatório, fórmulas, tabelas dinâmicas, gráficos e dashboard interativo. |
 | [`dashboard-streaming-excel.jpg`](assets/dashboard-streaming-excel.jpg) | Prévia visual do dashboard do Desafio 3. |
-| `README.md` | Documentação dos três desafios. |
+| `README.md` | Documentação dos quatro desafios. |
 
 > O Desafio 3 é disponibilizado em formato `.xlsx`, acompanhado de uma imagem de prévia do dashboard.
 
@@ -280,7 +359,13 @@ Gêneros disponíveis: `ação`, `comédia`, `drama`, `terror`, `documentário`,
 
 ## Como executar
 
-Os dois notebooks têm requisitos diferentes; o Desafio 3 utiliza o Excel. O **Desafio 1** exige configurar uma conta de serviço e uma planilha. O **Desafio 2** roda no Colab usando os CSV baixados do repositório oficial do desafio.
+Os dois notebooks têm requisitos diferentes; o Desafio 3 utiliza o Excel e o Desafio 4 utiliza MySQL e Power BI. O **Desafio 1** exige configurar uma conta de serviço e uma planilha. O **Desafio 2** roda no Colab usando os CSV baixados do repositório oficial do desafio.
+
+### Desafio 4 — Consultas SQL e painel no Power BI
+
+1. Consulte o [guia oficial do desafio](https://github.com/rafaelq80/desafios_tecnicos_ad/tree/04_Desafio_04/desafio_04) para preparar a base no MySQL.
+2. Com o banco e as tabelas disponíveis, abra `consultas.sql` no MySQL Workbench, revise as consultas e execute-as por etapas.
+3. Para explorar o painel interativo, utilize o arquivo ou link do relatório do Power BI quando disponibilizado.
 
 ### Desafio 3 — Consulta dos dados no Excel
 
@@ -446,6 +531,7 @@ As ideias abaixo não estão implementadas no notebook atual:
 
 ## Referências
 
+- [Desafio 04 — repositório oficial](https://github.com/rafaelq80/desafios_tecnicos_ad/tree/04_Desafio_04/desafio_04)
 - [Desafio 03 — repositório oficial](https://github.com/rafaelq80/desafios_tecnicos_ad/tree/03_Desafio_03/desafio_03)
 - [Documentação do Python em português](https://docs.python.org/pt-br/3/)
 - [Primeiros passos com o Google Colab](https://colab.research.google.com/)
